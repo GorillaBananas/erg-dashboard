@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Splits — rowing trends</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Splits">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EAF0EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10232B" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -66,11 +75,25 @@ button, input, select { font: inherit; color: inherit; }
 .linkish { background: none; border: 0; color: var(--slate); text-decoration: underline; cursor: pointer; font-size: 15px; padding: 4px; }
 
 /* Next session + this week */
-.now { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; margin: 6px 0 34px; }
-@media (max-width: 820px) { .now { grid-template-columns: 1fr; } }
+.now { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "last next" "week week"; gap: 14px; margin: 6px 0 34px; }
+.now .last { grid-area: last; } .now .next { grid-area: next; } .now .week { grid-area: week; }
+@media (max-width: 860px) { .now { grid-template-columns: 1fr; grid-template-areas: "last" "next" "week"; } }
 .card { background: var(--mist-2); border-radius: 10px; padding: 18px 20px 16px; }
 .next { box-shadow: inset 5px 0 0 var(--kind, var(--b2)); }
-.next.hard { --kind: var(--s2); } .next.test { --kind: var(--signal); }
+.next.hard { --kind: var(--b5); } .next.test { --kind: var(--signal); }
+.last h2 { font-family: var(--cond); font-weight: 700; font-size: clamp(30px, 4vw, 40px); line-height: 1; margin: 4px 0 12px; }
+.last h2 small { font-size: .55em; font-weight: 500; color: var(--slate); margin-left: 8px; }
+.points { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+.points li { display: grid; grid-template-columns: 20px 1fr; gap: 6px; font-size: 15px; line-height: 1.4; }
+.points li b { font-weight: 700; text-align: center; color: var(--slate); }
+.points li.good b { color: var(--good); } .points li.warn b { color: var(--bad); }
+.zbar { display: flex; gap: 2px; height: 10px; margin: 2px 0 4px; }
+.zbar span { border-radius: 2px; min-width: 2px; }
+.zkey { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: var(--slate); margin: 0; padding: 0; list-style: none; }
+.zkey i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+.week { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4px 28px; align-items: end; }
+.week > .eyebrow, .week > h2 { grid-column: 1 / -1; }
+@media (max-width: 860px) { .week { grid-template-columns: 1fr; } }
 .eyebrow { font-size: 14px; color: var(--slate); font-weight: 500; letter-spacing: .02em; }
 .eyebrow b { color: var(--ink); font-weight: 600; }
 .next h2 { font-family: var(--cond); font-weight: 700; font-size: clamp(34px, 4.6vw, 48px); line-height: 1; margin: 4px 0 14px; }
@@ -80,16 +103,16 @@ button, input, select { font: inherit; color: inherit; }
 .specs dd { margin: 0; font-family: var(--cond); font-weight: 600; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .why { font-size: 15px; color: var(--slate); margin: 0; max-width: 62ch; }
 .week h2 { font-family: var(--cond); font-weight: 600; font-size: 24px; margin: 4px 0 12px; line-height: 1.15; }
-.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 0 0 14px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 0 0 8px; }
 .days div { text-align: center; font-size: 12px; color: var(--slate); }
 .days i { display: block; height: 34px; border-radius: 6px; border: 1.5px dashed var(--rule); margin-bottom: 4px; }
-.days .easy i { background: var(--b2); border: 0; } .days .hard i { background: var(--s2); border: 0; } .days .test i { background: var(--signal); border: 0; }
+.days .easy i { background: var(--b2); border: 0; } .days .hard i { background: var(--b5); border: 0; } .days .test i { background: var(--signal); border: 0; }
 .days .today i { outline: 2px solid var(--ink); outline-offset: 2px; }
 .days .past:not(.easy):not(.hard):not(.test) i { border-style: solid; opacity: .6; }
-.weeks { display: flex; align-items: flex-end; gap: 5px; height: 44px; margin-top: 4px; position: relative; }
+.weeks { display: flex; align-items: flex-end; gap: 5px; height: 44px; margin: 8px 0 0; position: relative; }
 .weeks span { flex: 1; background: var(--rule); border-radius: 3px 3px 0 0; min-height: 3px; }
 .weeks span.hit { background: var(--ink); }
-.weeks .tgt { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--slate); flex: none; background: none; min-height: 0; }
+.weeks .tgt { position: absolute; left: 0; right: 0; border-top: 1px solid var(--slate); flex: none; background: none; min-height: 0; }
 .weeksnote { font-size: 13.5px; color: var(--slate); margin: 6px 0 0; }
 .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; background: var(--rule); color: var(--ink); }
 .tag.test { background: var(--signal); color: #1d1600; }
@@ -126,7 +149,8 @@ section.block { padding: 54px 0 0; }
 .sumtable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .sumtable th, .sumtable td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--rule); }
 .sumtable th:first-child, .sumtable td:first-child { text-align: left; }
-.sumtable thead th { font-weight: 600; font-family: var(--cond); font-size: 20px; border-bottom: 1.5px solid var(--ink); }
+.sumtable thead th { font-weight: 600; font-family: var(--cond); font-size: 20px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+.sumtable .delta { white-space: nowrap; }
 .sumtable td .big { font-family: var(--cond); font-size: 24px; font-weight: 600; }
 .sumtable td .delta { display: block; font-size: 13px; color: var(--slate); }
 .up { color: var(--good) !important; } .down { color: var(--bad) !important; }
@@ -142,6 +166,7 @@ section.block { padding: 54px 0 0; }
 .chart .axis path, .chart .axis line { stroke: var(--rule); }
 .chart .gridline line { stroke: var(--grid); } .chart .gridline path { display: none; }
 .chart .lab { font-family: var(--cond); font-size: 16px; font-weight: 600; }
+.chart .barlab { font-size: 12.5px; fill: var(--slate); }
 .chart .empty { fill: var(--slate); font-size: 15px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--slate); }
 .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
@@ -290,7 +315,7 @@ async function boot() {
 /* Formatting */
 const parseDay = d3.utcParse("%Y-%m-%d");
 const fDay = d3.utcFormat("%-d %b"), fDayLong = d3.utcFormat("%-d %B %Y"), fWeek = d3.utcFormat("%-d %b");
-const fInt = d3.format(","), fPct = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
+const fInt = d3.format(","), fPct = (v, dp = 0) => (Math.round(v * 10 ** dp) > 0 ? "+" : Math.round(v * 10 ** dp) < 0 ? "−" : "") + Math.abs(v).toFixed(dp) + "%";
 function pace(s) { if (s == null) return "—"; const m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, "0")}`; }
 function clock(s) { if (s == null) return "—"; const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
   return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${r.toFixed(1).padStart(4, "0")}`; }
@@ -385,7 +410,8 @@ function stackChart(box, o) {
   if (!o.rows.length) { svg.append("text").attr("class", "empty").attr("y", 40).text(o.empty || "No data yet."); return; }
   const x = d3.scaleBand().domain(o.rows.map((r) => +r.x)).range([0, iw]).paddingInner(.28).paddingOuter(.1);
   const tot = (r) => d3.sum(o.keys, (k) => r.parts[k.k] || 0);
-  const y = d3.scaleLinear().domain([0, d3.max(o.rows, tot) || 1]).range([ih, 0]).nice();
+  if (o.percent) o.rows = o.rows.map((r) => { const t = tot(r) || 1; return { ...r, raw: r.parts, parts: Object.fromEntries(o.keys.map((k) => [k.k, (r.parts[k.k] || 0) / t * 100])) }; });
+  const y = d3.scaleLinear().domain([0, o.percent ? 100 : (d3.max(o.rows, tot) || 1)]).range([ih, 0]).nice();
   const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
   g.append("g").attr("class", "gridline").call(d3.axisLeft(y).ticks(4).tickSize(-iw).tickFormat(""));
   g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(4).tickFormat(o.yFmt || d3.format("~s")));
@@ -401,10 +427,56 @@ function stackChart(box, o) {
       const h = Math.max(0, y0 - y1 - (y0 - y1 > 4 ? 2 : 0)), bw = x.bandwidth(), rr = top ? Math.min(4, h, bw / 2) : 0, x0 = x(+r.x);
       g.append("path").attr("fill", k.color).attr("d", `M${x0},${y1 + h}V${y1 + rr}Q${x0},${y1} ${x0 + rr},${y1}H${x0 + bw - rr}Q${x0 + bw},${y1} ${x0 + bw},${y1 + rr}V${y1 + h}Z`);
     });
+    if (o.topLabel) g.append("text").attr("class", "barlab").attr("x", x(+r.x) + x.bandwidth() / 2).attr("y", -3).attr("text-anchor", "middle").text(o.topLabel(r));
     g.append("rect").attr("x", x(+r.x)).attr("y", 0).attr("width", x.bandwidth()).attr("height", ih).attr("fill", "transparent")
       .on("pointermove", (ev) => tip.show(ev, o.title(r), o.keys.filter((k) => r.parts[k.k]).map((k) => `${k.name}: ${o.vFmt(r.parts[k.k])}`).concat(o.extra ? o.extra(r) : [])))
       .on("pointerleave", () => tip.hide());
   });
+  if (o.ref != null) {
+    g.append("line").attr("x1", 0).attr("x2", iw).attr("y1", y(o.ref)).attr("y2", y(o.ref)).attr("stroke", css("--ink")).attr("stroke-width", 1.5);
+    g.append("text").attr("class", "barlab").attr("x", iw).attr("y", y(o.ref) - 5).attr("text-anchor", "end").text(o.refLabel || "");
+  }
+}
+
+/* Power against heart rate: one dot per row, with the model's expected power then and now */
+function hrPowerChart(box, b) {
+  box.replaceChildren(); box.classList.add("chart");
+  const st = b.steady || {}, set = b.settings, rest = set.hr_rest, mx = set.hr_max;
+  const rows = b.workouts.filter((w) => w.body_w && w.body_hr && inPeriod(b, w.date));
+  const W = Math.max(300, box.clientWidth), H = 300, m = { t: 22, r: 70, b: 38, l: 56 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const svg = d3.select(box).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", "Average power against average heart rate for each row, with expected power then and now");
+  if (rows.length < 2 || !st.now_w) { svg.attr("viewBox", `0 0 ${W} 80`).append("text").attr("class", "empty").attr("y", 40).text("Needs rows of 8 minutes or more with heart rate."); return; }
+  const f = (hr) => (hr - rest) / (mx - rest), ref = st.ref_hrr_pct / 100;
+  const model = (base, hr) => st.c != null ? base * Math.exp(st.c * (f(hr) - ref)) : base * f(hr) / ref;
+  const hx = d3.extent(rows, (r) => r.body_hr), x = d3.scaleLinear().domain([Math.min(hx[0], set.bands_bpm.UT2[1]) - 4, hx[1] + 4]).range([0, iw]);
+  const xs = d3.range(x.domain()[0], x.domain()[1] + 0.1, 1);
+  const lines = [["then", st.first_w, css("--other"), `${fDay(parseDay(st.first_date))}`], ["now", st.now_w, css("--ink"), "Now"]];
+  const ys = rows.map((r) => r.body_w).concat(lines.flatMap(([, base]) => [model(base, xs[0]), model(base, xs[xs.length - 1])]));
+  const y = d3.scaleLinear().domain(d3.extent(ys)).range([ih, 0]).nice();
+  const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
+  // band shading on x: alternate light fills, labels on top
+  Object.entries(set.bands_bpm).forEach(([k, [lo, hi]], i) => {
+    const a = Math.max(lo, x.domain()[0]), z = Math.min(hi, x.domain()[1]); if (z <= a) return;
+    if (i % 2 === 0) g.append("rect").attr("x", x(a)).attr("width", x(z) - x(a)).attr("y", 0).attr("height", ih).attr("fill", css("--mist-2"));
+    if (x(z) - x(a) > 22) g.append("text").attr("class", "barlab").attr("x", (x(a) + x(z)) / 2).attr("y", -8).attr("text-anchor", "middle").text(k);
+  });
+  g.append("g").attr("class", "gridline").call(d3.axisLeft(y).ticks(5).tickSize(-iw).tickFormat(""));
+  g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(5).tickFormat((v) => v + " W"));
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(6).tickFormat((v) => v));
+  g.append("text").attr("class", "barlab").attr("x", iw).attr("y", ih + 32).attr("text-anchor", "end").text("Average heart rate, bpm");
+  lines.forEach(([, base, color, lab], i) => {
+    const pts = xs.map((h) => [x(h), y(model(base, h))]);
+    g.append("path").attr("d", d3.line()(pts)).attr("fill", "none").attr("stroke", color).attr("stroke-width", i ? 2.5 : 2);
+    const lp = pts[pts.length - 1];
+    g.append("text").attr("class", "lab").attr("x", lp[0] + 6).attr("y", lp[1] + 5).style("fill", css("--ink")).text(lab);
+  });
+  const ext = d3.extent(rows, (r) => +parseDay(r.date)), shade = d3.scaleLinear().domain(ext[0] === ext[1] ? [ext[0] - 1, ext[1]] : ext).range([0, 1]);
+  const col = d3.interpolateRgb(css("--b1"), css("--b5"));
+  const tip = tipFor(box);
+  g.selectAll(null).data(rows).join("circle").attr("cx", (r) => x(r.body_hr)).attr("cy", (r) => y(r.body_w)).attr("r", 6)
+    .attr("fill", (r) => col(shade(+parseDay(r.date)))).attr("stroke", css("--mist")).attr("stroke-width", 2)
+    .on("pointermove", (ev, r) => tip.show(ev, `${r.piece}, ${fDay(parseDay(r.date))}`, [`${r.body_w} W at ${r.body_hr} bpm (after 5 min)`, `Steady: ${pace(r.steady_pace_s)} at ${st.ref_bpm} bpm`]))
+    .on("pointerleave", () => tip.hide());
 }
 function legend(items) { return el("ul", { class: "legend" }, items.map((i) => el("li", {}, el("i", { class: i.sq ? "sq" : "", style: `background:${i.color}${i.dash ? ";background:repeating-linear-gradient(90deg," + i.color + " 0 4px,transparent 4px 7px)" : ""}` }), i.name))); }
 </script>
@@ -442,7 +514,7 @@ function steadyWords(b) {
       + `Confidence it is rising: ${t.p_up}%. `;
     if (t.span_days < 42 && t.pct_4wk > 0) sub += "Gains come fast in the first weeks and then slow, so don't project this rate forward. ";
   }
-  sub += `Based on ${s.n} rows with heart rate, each scaled to the same effort (top of UT2).`;
+  sub += `Based on ${s.n} rows with heart rate, each adjusted to the same effort: ${s.ref_bpm} bpm, the top of UT2.`;
   return { head, sub };
 }
 
@@ -478,10 +550,36 @@ function nowStrip(b) {
   const cal = wks[wks.length - 1] ? wks[wks.length - 1].calories : 0;
   const note = (full > 0 ? `Target hit in ${hits} of your ${full} full week${full === 1 ? "" : "s"}` : "First week")
     + (pl.streak > 1 ? `; ${pl.streak} in a row.` : ".") + (cal ? ` About ${fInt(cal)} kcal this week (Concept2 estimate).` : "");
+  const rowed = pl.week.days.filter((d) => d.kind), hardN = rowed.filter((d) => d.kind !== "easy").length;
+  const mixLine = rowed.length >= 2 && hardN === rowed.length ? `All ${rowed.length} rows this week were hard (a quarter or more at AT or above). Aim for one hard, the rest easy.`
+    : rowed.length ? `${rowed.length - hardN} easy, ${hardN} hard this week.` : "";
+  const key = el("ul", { class: "zkey" }, [["Easy", "--b2"], ["Hard", "--b5"], ["2k test", "--signal"]].map(([t, c]) => el("li", {}, el("i", { style: `background:${css(c)}` }), t)));
   const week = el("section", { class: "card week", "aria-label": "This week" },
     el("div", { class: "eyebrow", text: `This week · target ${pl.target} rows` }),
-    el("h2", { text: pl.week.line }), days, bars, el("p", { class: "weeksnote", text: note }));
-  return el("div", { class: "now" }, next, week);
+    el("h2", { text: pl.week.line }),
+    el("div", {}, days, key, mixLine ? el("p", { class: "weeksnote", text: mixLine }) : null),
+    el("div", {}, el("div", { class: "eyebrow", text: "Days rowed per week; the line is your target" }), bars, el("p", { class: "weeksnote", text: note })));
+  return el("div", { class: "now" }, b.last_row ? lastCard(b) : null, next, week);
+}
+
+const ZKEYS = ["UT2", "UT1", "AT", "TR", "AN"];
+function zoneBar(bm, bands) {
+  const tot = d3.sum(ZKEYS, (k) => bm[k] || 0) || 1;
+  return [el("div", { class: "zbar", role: "img", "aria-label": "Time in each band: " + ZKEYS.filter((k) => bm[k]).map((k) => `${k} ${Math.round(bm[k] / tot * 100)}%`).join(", ") },
+      ZKEYS.filter((k) => bm[k] > 0).map((k, i) => el("span", { style: `flex:${bm[k]};background:${css("--b" + (ZKEYS.indexOf(k) + 1))}`, title: `${k}: ${Math.round(bm[k])} min` }))),
+    el("ul", { class: "zkey" }, ZKEYS.filter((k) => bm[k] >= 0.5).map((k) => el("li", {}, el("i", { style: `background:${css("--b" + (ZKEYS.indexOf(k) + 1))}` }), `${k} ${Math.round(bm[k] / tot * 100)}%`)))];
+}
+function lastCard(b) {
+  const r = b.last_row, d = parseDay(r.date);
+  const when = r.today ? `Today, ${r.start}` : `${d3.utcFormat("%a %-d %b")(d)}, ${r.start}`;
+  const specs = [["Split", pace(r.pace_s)], ["Power", `${r.watts} W`], ["Avg HR", r.hr_avg ? `${r.hr_avg}` : "—"], ["Rate", r.spm ?? "—"]];
+  const glyph = { good: "✓", warn: "!", info: "•" };
+  return el("section", { class: "card last", "aria-label": "Last row" },
+    el("div", { class: "eyebrow" }, el("b", { text: "Last row" }), ` · ${when}`),
+    el("h2", {}, r.piece, el("small", { text: /:\d\d$/.test(r.piece) ? `${fInt(r.distance_m)} m` : /m$/.test(r.piece) ? clock(r.time_s) : `${fInt(r.distance_m)} m in ${clock(r.time_s)}` })),
+    el("dl", { class: "specs" }, specs.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v })))),
+    r.band_min ? zoneBar(r.band_min, b.settings.bands_bpm) : null,
+    el("ul", { class: "points" }, r.points.map(([k, t]) => el("li", { class: k }, el("b", { "aria-hidden": "true", text: glyph[k] || "•" }), el("span", { text: t })))));
 }
 
 function render(b) {
@@ -545,8 +643,8 @@ function render(b) {
     el("p", { class: "lede", text: "Totals for the last 7 and 28 days, each against the period before." }));
   const cols = [["Last 7 days", s.week, s.prev_week], ["Last 28 days", s.month, s.prev_month]];
   const rows = [["Sessions", "sessions", (v) => v, 0], ["Metres", "metres", fInt, 0], ["Minutes", "minutes", (v) => Math.round(v), 0],
-    ["Training load", "trimp", (v) => Math.round(v), 0], ["Easy share (UT2/UT1)", "pct_low", (v) => v + "%", 0],
-    ["Efficiency, W per beat", "ef_median", (v) => v.toFixed(2), 1], ["Average power, W", "avg_watts", (v) => Math.round(v), 1]];
+    ["Training load", "trimp", (v) => Math.round(v), 0], [`Easy share (UT2, under ${b.settings.bands_bpm.UT2[1]} bpm)`, "pct_low", (v) => v + "%", 0],
+    ["Average power, W (time-weighted)", "avg_watts", (v) => Math.round(v), 1]];
   const tb = el("tbody");
   rows.forEach(([label, k, f, better]) => tb.append(el("tr", {}, el("td", { text: label }), cols.map(([, cur, prev]) => {
     const v = cur ? cur[k] : null, pv = prev ? prev[k] : null;
@@ -559,7 +657,8 @@ function render(b) {
   const sumtable = el("div", { class: "tablewrap" }, el("table", { class: "sumtable" }, el("thead", {}, el("tr", {}, el("th", { text: "" }), cols.map(([t]) => el("th", { text: t })))), tb));
   const notes = el("div", { class: "notes" });
   if (b.notes) {
-    [["Today", b.notes.today], ["This week", b.notes.week], ["This month", b.notes.month]].forEach(([t, txt]) => { if (txt) notes.append(el("p", {}, el("b", { text: t }), txt)); });
+    const fresh = b.notes.written === b.today;
+    [[fresh ? "Today" : fDay(parseDay(b.notes.written)), b.notes.today], ["This week", b.notes.week], ["This month", b.notes.month]].forEach(([t, txt]) => { if (txt) notes.append(el("p", {}, el("b", { text: t }), txt)); });
     if (b.notes.written) notes.append(el("p", { class: "when", text: `Written by Claude on ${fDayLong(parseDay(b.notes.written))} from the figures on this page.` }));
   } else notes.append(el("p", { class: "when", text: "A written summary appears here after the first evening run." }));
   sum.append(el("div", { class: "twocol" }, sumtable, notes));
@@ -567,7 +666,7 @@ function render(b) {
 
   /* Efficiency + power curve */
   const effSec = el("section", { class: "block", id: "efficiency" }, el("div", { class: "twocol" },
-    el("div", {}, el("h2", { text: "Aerobic efficiency" }), el("p", { class: "lede", text: "Watts per heartbeat while in UT2/UT1, after the first 5 minutes. Rising means more work for the same heart rate: the clearest sign of aerobic fitness." }), el("div", { id: "eff" })),
+    el("div", {}, el("h2", { text: "Power at a given heart rate" }), el("p", { class: "lede", text: "Each dot is one row: average power against average heart rate after the first 5 minutes. Darker dots are more recent. The lines show what your fitted model expects at each heart rate, then and now: a line that moves up means more power for the same effort." }), el("div", { id: "eff" }), el("div", { id: "eff-legend" })),
     el("div", {}, el("h2", { text: "Power curve" }), el("p", { class: "lede", text: "Your best average power for 1 to 30 minutes of continuous rowing. A curve that lifts is a real gain in what you can hold." }), el("div", { id: "mmp" }), el("div", { id: "mmp-legend" }))));
   w.append(effSec);
 
@@ -592,9 +691,9 @@ function render(b) {
     el("td", { text: fInt(x.distance_m) }), el("td", { text: clock(x.time_s) }),
     el("td", { text: pace(x.pace_s) }), el("td", { text: x.watts }), el("td", { text: x.spm ?? "—" }), el("td", { text: x.hr_avg ?? "—" }),
     el("td", { text: x.trimp == null ? "—" : (x.trimp_est ? "~" : "") + x.trimp, title: x.trimp_est ? "Estimated: no heart rate on this row" : "" }),
-    el("td", { text: x.ef ? x.ef.toFixed(2) : "—" }), el("td", { text: x.steady_pace_s ? pace(x.steady_pace_s) : "—" }))));
+    el("td", { text: x.main_band || "—", title: x.pct_easy != null ? `${x.pct_easy}% in UT2, ${x.pct_hard}% at AT or above` : "" }), el("td", { text: x.steady_pace_s ? pace(x.steady_pace_s) : "—" }))));
   logSec.append(el("div", { class: "tablewrap" }, el("table", { class: "log" }, el("thead", {}, el("tr", {},
-    ["Date", "Session", "Metres", "Time", "Split /500m", "Watts", "Rate", "Avg HR", "Load", "W/beat", `Steady split`].map((h) => el("th", { scope: "col", text: h })))), logBody)));
+    ["Date", "Session", "Metres", "Time", "Split /500m", "Watts", "Rate", "Avg HR", "Load", "Main band", `Steady split`].map((h) => el("th", { scope: "col", text: h })))), logBody)));
   w.append(logSec);
 
   /* Method */
@@ -602,16 +701,17 @@ function render(b) {
   w.append(el("details", { class: "method" }, el("summary", { text: "How this is worked out, and your settings" }),
     el("div", { class: "cols" },
       el("div", {}, el("p", { text: `Max heart rate ${st.hr_max} bpm (${st.hr_max_source}). Resting heart rate ${st.hr_rest} bpm (${st.hr_rest_source}).` }),
-        el("p", { text: "Training bands, rowing convention, as % of heart-rate reserve: " + Object.entries(bands).map(([k, v]) => `${k} ${v[0]}–${v[1]}`).join(", ") + " bpm." }),
+        el("p", { text: "Training bands from British Rowing's GB Rowing Team Training Matrix, as % of heart-rate reserve (UT2 under 67%, UT1 67–75%, AT 75–85%, TR 85–95%, AN 95% and over; the matrix's TR runs to 100% and is split here): " + Object.entries(bands).map(([k, v]) => `${k} ${v[0]}–${v[1]}`).join(", ") + " bpm. Your max heart rate is the highest you have held, so it may rise after a hard 2k with the strap on." }),
         el("p", { text: "Power comes from your split using Concept2's formula: watts = 2.80 ÷ (seconds per metre)³." })),
       el("div", {}, el("ul", {},
-        el("li", { text: `Steady split: each row of 8+ minutes with heart rate is scaled to the same effort, the top of UT2 (${st.bands_bpm.UT2[1]} bpm), in proportion to heart-rate reserve: steady watts = watts × 70% ÷ the row's % of reserve. Only rows averaging 55–88% of reserve are used, after the first 5 minutes. This lets an easy 20:00 and a firm 25:00 be compared, which raw power cannot do. "Confidence it is rising" is the probability that the fitted slope is above zero.` }),
+        el("li", { text: b.steady && b.steady.method === "fitted"
+          ? `Steady split: rows of 8+ minutes with heart rate (after the first 5 minutes, averaging 55–88% of reserve) are fitted together: log power against date and heart-rate reserve. From your rows, power rises about ${b.steady.power_per_10pts_pct}% for each 10 points of reserve; each row is moved to the same effort, ${st.bands_bpm.UT2[1]} bpm (the top of UT2), by that amount. The date slope is the trend. "Confidence it is rising" is the probability that it is above zero. With so few rows the size of the trend is uncertain, which the 95% range shows.`
+          : `Steady split: each row of 8+ minutes with heart rate is scaled to the same effort, the top of UT2 (${st.bands_bpm.UT2[1]} bpm), in proportion to heart-rate reserve. Once you have 8 such rows at varied efforts, the dashboard learns how your power rises with heart rate instead.` }),
         el("li", { text: "2k tests: a 2,000 m only counts as a test if it is within 3% of your best 2k power or your heart rate averaged at least 85% of reserve. Other 2,000 m rows are steady rows." }),
         el("li", { text: "Next row: rest after two days running; a 2k test six weeks after the last; one quality session a week near 2k pace (2–4 s per 500 m slower); otherwise a steady UT2 row. A row counts as hard if a quarter or more of it was at AT or above." }),
-        el("li", { text: "Power trend: one line fitted to log power over time, with a separate level for each repeated session type, so a 2k is only compared with other 2ks. It assumes you row each type at a similar effort; the efficiency trend is the check on that." }),
-        el("li", { text: "Efficiency Factor and decoupling follow Joe Friel's definitions. Decoupling under 5% on a steady piece of 20 minutes or more signals durable aerobic endurance." }),
-        el("li", { text: "Training load is Edwards' TRIMP (minutes in each heart-rate zone × 1 to 5). Fitness and fatigue are 42- and 7-day weighted averages." }),
-        el("li", { text: "Easy share uses the three-zone model: UT2 and UT1 count as easy, AT as moderate, TR and AN as hard." }),
+        el("li", { text: "Watts per beat (Friel's Efficiency Factor) rises with effort, so a hard row looks 'efficient'. It is not used as a fitness trend here; steady power is. Decoupling under 5% on a steady piece of 20 minutes or more signals durable aerobic endurance." }),
+        el("li", { text: "Training load is Edwards' TRIMP (minutes in each heart-rate zone × 1 to 5). Fitness and fatigue are 42- and 7-day exponentially weighted averages; both start from zero, so they mean little until six weeks of rows." }),
+        el("li", { text: "Easy share uses Seiler's three-zone model with British Rowing's lactate markers: UT2 (under ~2 mmol/l) is easy, UT1 and AT (2–4 mmol/l) moderate, TR and AN hard. The 'about 80% easy' guide refers to the first." }),
         el("li", { text: "Rows without heart-rate data are left out of heart-rate measures but kept for power. Their training load is estimated from your usual load per minute for that session, so a missed strap does not count as a rest day." }))))));
   w.append(el("footer", { text: `Data from the Concept2 Logbook. Built ${d3.timeFormat("%-d %B %Y, %-I:%M %p")(new Date(b.generated_at))}.` }));
 
@@ -770,13 +870,10 @@ function drawWake(b, start, endD, xDomain) {
 }
 
 function drawRest(b, start, endD, xDomain) {
-  /* Efficiency */
-  const effPts = b.workouts.filter((x) => x.ef && inPeriod(b, x.date));
-  const roll = effPts.map((q, i) => ({ x: parseDay(q.date), y: d3.median(effPts.slice(Math.max(0, i - 4), i + 1), (r) => r.ef) }));
-  lineChart($("#eff"), { height: 280, xDomain, yFmt: d3.format(".2f"), label: "Efficiency factor per session with rolling median",
-    empty: "Needs rows with heart rate and at least 3 minutes in UT2/UT1.",
-    series: [{ name: "Session", color: css("--s1"), dots: true, r: 4.5, width: 0, pts: effPts.map((q) => ({ x: parseDay(q.date), y: q.ef, tip: [`${q.piece}, ${fDay(parseDay(q.date))}`, `${q.ef.toFixed(3)} W per beat`, `Avg HR ${q.hr_avg ?? "—"}, split ${pace(q.pace_s)}`, q.decoupling_pct != null ? `Decoupling ${q.decoupling_pct.toFixed(1)}%` : ""].filter(Boolean) })) },
-      { name: "Rolling median of 5", color: css("--ink"), width: 2.5, dots: false, pts: roll }] });
+  /* Power against heart rate */
+  hrPowerChart($("#eff"), b);
+  const st0 = b.steady || {};
+  $("#eff-legend").replaceChildren(legend([{ name: `Expected, ${st0.first_date ? fDay(parseDay(st0.first_date)) : "first rows"}`, color: css("--other") }, { name: "Expected now", color: css("--ink") }, { name: "One row (darker = newer)", color: css("--b4"), sq: true }]));
   /* MMP curve */
   const wins = b.mmp.windows, lbl = { 60: "1 min", 240: "4 min", 600: "10 min", 1200: "20 min", 1800: "30 min" };
   const mk = (src, name, color, dash) => ({ name, color, dash, pts: wins.filter((wd) => src[wd]).map((wd) => ({ x: wd, y: src[wd].watts, tip: [`${name}: ${lbl[wd]}`, `${src[wd].watts} W (${pace(500 * Math.cbrt(2.8 / src[wd].watts))} /500m)`, `Set ${fDay(parseDay(src[wd].date))}`] })) });
@@ -788,30 +885,36 @@ function drawRest(b, start, endD, xDomain) {
   drawTypes(b);
 
   /* Intensity mix */
-  const keys = ["UT2", "UT1", "AT", "TR", "AN"].map((k, i) => ({ k, name: `${k} ${b.settings.bands_bpm[k][0]}–${b.settings.bands_bpm[k][1]}`, color: css(`--b${i + 1}`) }));
-  const wk = b.weekly.filter((r) => parseDay(r.week) >= d3.utcDay.offset(start, -6));
-  stackChart($("#zones"), { rows: wk.map((r) => ({ x: parseDay(r.week), parts: r.band_min, r })), keys, label: "Minutes in each training band per week",
-    yFmt: (v) => v + " min", vFmt: (v) => `${Math.round(v)} min`, title: (r) => `Week of ${fDayLong(r.x)}`,
-    extra: (r) => [`${r.r.sessions} sessions, ${fInt(r.r.metres)} m`] });
-  $("#zones-legend").replaceChildren(legend(keys.map((k) => ({ ...k, sq: true }))));
+  const bb = b.settings.bands_bpm;
+  const keys = [{ k: "easy", name: `Easy: UT2, under ${bb.UT2[1]} bpm`, color: css("--b1") }, { k: "mod", name: `Moderate: UT1–AT, ${bb.UT1[0]}–${bb.AT[1]}`, color: css("--b3") }, { k: "hard", name: `Hard: TR–AN, ${bb.TR[0]}+`, color: css("--b5") }];
+  const wk = b.weekly.filter((r) => parseDay(r.week) >= d3.utcDay.offset(start, -6) && d3.sum(Object.values(r.band_min || {})) > 0);
+  const grp = (bm) => ({ easy: bm.UT2 || 0, mod: (bm.UT1 || 0) + (bm.AT || 0), hard: (bm.TR || 0) + (bm.AN || 0) });
+  stackChart($("#zones"), { rows: wk.map((r) => ({ x: parseDay(r.week), parts: grp(r.band_min), r })), keys, percent: true, ref: 80,
+    label: "Share of each week's heart-rate minutes that was easy, moderate and hard",
+    yFmt: (v) => v + "%", vFmt: (v) => `${Math.round(v)}%`, title: (r) => `Week of ${fDayLong(r.x)}`,
+    topLabel: (r) => `${Math.round(d3.sum(Object.values(r.raw)))} min`,
+    extra: (r) => [`${Math.round(d3.sum(Object.values(r.raw)))} min with heart rate; ${r.r.sessions} sessions`] });
+  $("#zones-legend").replaceChildren(legend([...keys.map((k) => ({ ...k, sq: true })), { name: "80% easy guide", color: css("--ink") }]));
   const m = b.summaries.month;
-  $("#mix-lede").textContent = m.pct_low != null ? `Weekly minutes in each rowing band. Over the last 28 days: ${m.pct_low}% easy, ${m.pct_mod}% moderate, ${m.pct_high}% hard. Endurance athletes typically spend about 80% of their time easy.` : "Weekly minutes in each rowing band, from your heart rate.";
+  $("#mix-lede").textContent = m.pct_low != null ? `Share of each week's rowing in each zone; the number on top is minutes with heart rate. Over the last 28 days: ${m.pct_low}% easy, ${m.pct_mod}% moderate, ${m.pct_high}% hard. Endurance athletes spend about 80% easy, the line on the chart.` : "Share of each week's rowing in each zone, from your heart rate.";
 
   /* Load */
   const ld = b.daily.filter((r) => parseDay(r.date) >= start);
-  lineChart($("#load"), { height: 260, xDomain, zero: true, yFmt: (v) => v, label: "Fitness and fatigue over time",
-    series: [{ name: "Fitness", color: css("--s1"), width: 2.5, dots: false, pts: ld.map((r) => ({ x: parseDay(r.date), y: r.fitness, tip: [fDayLong(parseDay(r.date)), `Fitness ${Math.round(r.fitness)}`, `Fatigue ${Math.round(r.fatigue)}`, `That day's load ${r.trimp}`] })) },
-      { name: "Fatigue", color: css("--s2"), width: 2, dots: false, pts: ld.map((r) => ({ x: parseDay(r.date), y: r.fatigue })) }] });
-  $("#load-legend").replaceChildren(legend([{ name: "Fitness (42-day)", color: css("--s1") }, { name: "Fatigue (7-day)", color: css("--s2") }]));
+  lineChart($("#load"), { height: 260, xDomain, zero: true, yFmt: (v) => v, label: "Fitness and fatigue over time", labels: true,
+    series: [{ name: "Fitness", labelColor: css("--ink"), color: css("--ink"), width: 2.5, dots: false, pts: ld.map((r) => ({ x: parseDay(r.date), y: r.fitness, tip: [fDayLong(parseDay(r.date)), `Fitness ${Math.round(r.fitness)}`, `Fatigue ${Math.round(r.fatigue)}`, `That day's load ${r.trimp}`] })) },
+      { name: "Fatigue", labelColor: css("--ink"), color: css("--other"), width: 2, dots: false, pts: ld.map((r) => ({ x: parseDay(r.date), y: r.fatigue })) }] });
+  const hist = b.history_days ?? b.daily.length;
+  $("#load-legend").replaceChildren(legend([{ name: "Fitness (42-day)", color: css("--ink") }, { name: "Fatigue (7-day)", color: css("--other") }]),
+    hist < 42 ? el("p", { class: "legend", text: `Both lines start from zero on your first row, so fitness reads low until about six weeks of rows (day ${hist} of 42). Until then, watch the weekly totals instead.` }) : "");
 
   /* DPS by rate band */
   const wkDomain = [d3.utcMonday.floor(start), endD];
-  const rateKeys = ["18–20", "21–23", "24–26", "27–29", "30+"];
+  const rateKeys = ["16–20", "18–20", "21–23", "24–26", "27–29", "30+"], rampOf = { "16–20": "--b2", "18–20": "--b2", "21–23": "--b3", "24–26": "--b4", "27–29": "--b5", "30+": "--b5" };
   const counts = rateKeys.map((k) => [k, b.weekly.filter((r) => r.dps && r.dps[k]).length]).filter(([, n]) => n).sort((a, c) => c[1] - a[1]).slice(0, 3).map(([k]) => k).sort();
   lineChart($("#dps"), { height: 260, xDomain: wkDomain, yFmt: (v) => v.toFixed(1) + " m", labels: true, label: "Distance per stroke by stroke-rate band per week",
-    series: counts.map((k, i) => ({ name: k, labelText: `${k} spm`, labelColor: css("--ink"), color: css(SERIES[i]), width: 2.5,
+    series: counts.map((k) => ({ name: k, labelText: `${k} spm`, labelColor: css("--ink"), color: css(rampOf[k]), width: 2.5,
       pts: b.weekly.filter((r) => r.dps && r.dps[k] && parseDay(r.week) >= d3.utcDay.offset(start, -6)).map((r) => ({ x: parseDay(r.week), y: r.dps[k], tip: [`Week of ${fDayLong(parseDay(r.week))}`, `${r.dps[k].toFixed(2)} m per stroke at ${k} spm`] })) })) });
-  $("#dps-legend").replaceChildren(legend(counts.map((k, i) => ({ name: `${k} strokes per minute`, color: css(SERIES[i]) }))));
+  $("#dps-legend").replaceChildren(legend(counts.map((k) => ({ name: `${k} strokes per minute`, color: css(rampOf[k]) }))));
 }
 
 
@@ -855,7 +958,8 @@ function drawTypeDetail(b, pc, body) {
   const ch = (pc.latest.watts / pc.first.watts - 1) * 100;
   const t = pc.trend || {};
   let trendTxt = "Row it a few more times over two weeks or more for a trend.";
-  if (t.ok) trendTxt = (t.ci_low > 0 ? `Power is rising ${fPct(t.pct_4wk)} per 4 weeks` : t.ci_high < 0 ? `Power is falling ${fPct(t.pct_4wk)} per 4 weeks` : `Power trend ${fPct(t.pct_4wk)} per 4 weeks, not yet clear`) + ` (95% range ${fPct(t.ci_low)} to ${fPct(t.ci_high)}; ${t.n} rows over ${t.span_days} days).`;
+  if (t.ok && t.span_days < 28) trendTxt = `${t.n} rows over ${t.span_days} days is too short to give a rate per month. Raw power also moves with effort; the steady split at the top of the page allows for that.`;
+  else if (t.ok) trendTxt = (t.ci_low > 0 ? `Power is rising ${fPct(t.pct_4wk)} per 4 weeks` : t.ci_high < 0 ? `Power is falling ${fPct(t.pct_4wk)} per 4 weeks` : `Power trend ${fPct(t.pct_4wk)} per 4 weeks, not yet clear`) + ` (95% range ${fPct(t.ci_low)} to ${fPct(t.ci_high)}; ${t.n} rows over ${t.span_days} days). Raw power also moves with effort.`;
   body.append(el("div", { class: "detail-top" }, back, pick),
     el("h3", { class: "detail-title", text: pc.piece }),
     el("p", { class: "detail-sum", text: `${pc.n} rows since ${fDayLong(parseDay(pc.first.date))}. Average power ${pc.first.watts} W on the first, ${pc.latest.watts} W on the latest (${fPct(ch)}). ${trendTxt}` }));

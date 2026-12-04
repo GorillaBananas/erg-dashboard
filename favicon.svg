@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+ <radialGradient id="g" cx="32%" cy="22%" r="92%"><stop offset="0" stop-color="#FFD043"/><stop offset=".62" stop-color="#F4B80A"/><stop offset="1" stop-color="#E4A300"/></radialGradient>
+ <clipPath id="bl"><path d="M -1300 -38 L -90 -38 C -20 -38 22 -62 44 -108 C 52 -126 58 -140 64 -148 Q 70 -156 86 -156 L 436 -156 Q 484 -156 484 -108 L 484 62 Q 484 106 440 112 C 300 132 120 116 22 54 C -10 42 -40 38 -90 38 L -1300 38 Z"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#g)"/>
+<g transform="translate(452 584) rotate(-34) scale(0.95)">
+ <path d="M -1300 -38 L -90 -38 C -20 -38 22 -62 44 -108 C 52 -126 58 -140 64 -148 Q 70 -156 86 -156 L 436 -156 Q 484 -156 484 -108 L 484 62 Q 484 106 440 112 C 300 132 120 116 22 54 C -10 42 -40 38 -90 38 L -1300 38 Z" fill="#102A33"/>
+ <g clip-path="url(#bl)"><rect x="318" y="-220" width="74" height="380" fill="#EAF0EE"/></g>
+</g>
+</svg>
