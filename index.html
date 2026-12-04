@@ -61,6 +61,35 @@ button, input, select { font: inherit; color: inherit; }
 .seg button[aria-pressed=true] { background: var(--ink); color: var(--mist); }
 .linkish { background: none; border: 0; color: var(--slate); text-decoration: underline; cursor: pointer; font-size: 15px; padding: 4px; }
 
+/* Next session + this week */
+.now { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; margin: 6px 0 34px; }
+@media (max-width: 820px) { .now { grid-template-columns: 1fr; } }
+.card { background: var(--mist-2); border-radius: 10px; padding: 18px 20px 16px; }
+.next { box-shadow: inset 5px 0 0 var(--kind, var(--b2)); }
+.next.hard { --kind: var(--s2); } .next.test { --kind: var(--signal); }
+.eyebrow { font-size: 14px; color: var(--slate); font-weight: 500; letter-spacing: .02em; }
+.eyebrow b { color: var(--ink); font-weight: 600; }
+.next h2 { font-family: var(--cond); font-weight: 700; font-size: clamp(34px, 4.6vw, 48px); line-height: 1; margin: 4px 0 14px; }
+.specs { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 12px; }
+.specs div { min-width: 0; }
+.specs dt { font-size: 13px; color: var(--slate); }
+.specs dd { margin: 0; font-family: var(--cond); font-weight: 600; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.why { font-size: 15px; color: var(--slate); margin: 0; max-width: 62ch; }
+.week h2 { font-family: var(--cond); font-weight: 600; font-size: 24px; margin: 4px 0 12px; line-height: 1.15; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 0 0 14px; }
+.days div { text-align: center; font-size: 12px; color: var(--slate); }
+.days i { display: block; height: 34px; border-radius: 6px; border: 1.5px dashed var(--rule); margin-bottom: 4px; }
+.days .easy i { background: var(--b2); border: 0; } .days .hard i { background: var(--s2); border: 0; } .days .test i { background: var(--signal); border: 0; }
+.days .today i { outline: 2px solid var(--ink); outline-offset: 2px; }
+.days .past:not(.easy):not(.hard):not(.test) i { border-style: solid; opacity: .6; }
+.weeks { display: flex; align-items: flex-end; gap: 5px; height: 44px; margin-top: 4px; position: relative; }
+.weeks span { flex: 1; background: var(--rule); border-radius: 3px 3px 0 0; min-height: 3px; }
+.weeks span.hit { background: var(--ink); }
+.weeks .tgt { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--slate); flex: none; background: none; min-height: 0; }
+.weeksnote { font-size: 13.5px; color: var(--slate); margin: 6px 0 0; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; background: var(--rule); color: var(--ink); }
+.tag.test { background: var(--signal); color: #1d1600; }
+
 /* Hero */
 .hero { padding: 18px 0 8px; }
 .headline { font-family: var(--cond); font-weight: 600; font-size: clamp(38px, 5.6vw, 72px); line-height: .98; letter-spacing: -.005em; margin: 0; max-width: 20ch; text-wrap: balance; }
@@ -307,7 +336,7 @@ function lineChart(box, o) {
   const reveal = g.append("g").attr("class", o.animate ? "reveal" : "").attr("clip-path", `url(#${cid})`);
   const dotsG = g.append("g").attr("clip-path", `url(#${cid})`);
   o.series.forEach((s) => {
-    if (s.pts.length > 1) {
+    if (s.pts.length > 1 && s.width !== 0) {
       const p = reveal.append("path").datum(s.pts).attr("class", "trace").attr("fill", "none").attr("stroke", s.color)
         .attr("stroke-width", s.width || 2).attr("stroke-dasharray", s.dash || null).attr("stroke-linejoin", "round")
         .attr("d", d3.line().x((d) => x(d.x)).y((d) => y(d.y)));
@@ -391,13 +420,60 @@ function trendWords(t, what) {
     range: `95% range ${fPct(t.ci_low)} to ${fPct(t.ci_high)}` };
 }
 
+/* Steady power: the effort-adjusted headline. Falls back to the older wording if there are too few rows. */
+function steadyWords(b) {
+  const s = b.steady;
+  if (!s || !s.now_pace_s || s.n < 3) return null;
+  const since = fDay(parseDay(s.first_date)), g = s.gain_s;
+  const head = g >= 1 ? `At ${s.ref_bpm} bpm you now row ${pace(s.now_pace_s)}: ${g.toFixed(0)} second${Math.round(g) === 1 ? "" : "s"} faster than on ${since}.`
+    : g <= -1 ? `At ${s.ref_bpm} bpm your split is ${pace(s.now_pace_s)}, ${Math.abs(g).toFixed(0)} seconds slower than on ${since}.`
+    : `At ${s.ref_bpm} bpm you row ${pace(s.now_pace_s)}, about the same as on ${since}.`;
+  const t = s.trend || {}; let sub = "";
+  if (t.ok) {
+    sub = `Steady power is ${t.pct_4wk >= 0 ? "rising" : "falling"} about ${Math.abs(t.pct_4wk).toFixed(0)}% per four weeks (95% range ${fPct(t.ci_low)} to ${fPct(t.ci_high)}). `
+      + `Confidence it is rising: ${t.p_up}%. `;
+    if (t.span_days < 42 && t.pct_4wk > 0) sub += "Gains come fast in the first weeks and then slow, so don't project this rate forward. ";
+  }
+  sub += `Based on ${s.n} rows with heart rate, each scaled to the same effort (top of UT2).`;
+  return { head, sub };
+}
+
 function headline(b) {
+  const sw = steadyWords(b); if (sw) return sw.head;
   const p = trendWords(b.performance), e = trendWords(b.efficiency);
   if (p && p.sure) return `Power is ${p.dir === "up" ? "rising" : "falling"} ${Math.abs(b.performance.pct_4wk).toFixed(0)}% every four weeks across your sessions.`;
   if (e && e.sure) return `You're getting ${e.dir === "up" ? "fitter" : "less efficient"}: ${Math.abs(b.efficiency.pct_4wk).toFixed(0)}% more power per heartbeat every four weeks.`;
   if (p) return `Power is trending ${p.dir} across your sessions, but it's too early to be sure.`;
   if (b.workouts.length) return "Row a session type more than once and your trend appears here.";
   return "No rows yet. Your first session will appear the evening after you row.";
+}
+
+function nowStrip(b) {
+  const pl = b.plan, nx = pl.next;
+  const kindName = { easy: "Easy", hard: "Quality", test: "Test" }[nx.kind] || "";
+  const next = el("section", { class: `card next ${nx.kind}`, "aria-label": "Next session" },
+    el("div", { class: "eyebrow" }, el("b", { text: `Next row: ${nx.when}` }), ` · ${kindName}`),
+    el("h2", { text: nx.title }),
+    el("dl", { class: "specs" }, nx.targets.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v })))),
+    el("p", { class: "why", text: nx.why }));
+  const today = b.today, letters = ["M", "T", "W", "T", "F", "S", "S"];
+  const days = el("div", { class: "days", role: "list" }, pl.week.days.map((d, i) => {
+    const cls = [d.kind || "", d.date === today ? "today" : "", d.date < today ? "past" : ""].join(" ");
+    const lab = d.kind ? `${d.kind === "easy" ? "Easy" : d.kind === "hard" ? "Hard" : "2k test"}: ${(d.pieces || []).join(", ")}, ${Math.round(d.minutes)} min` : d.future ? "To come" : "Rest";
+    return el("div", { class: cls, role: "listitem", title: `${fDay(parseDay(d.date))}: ${lab}`, "aria-label": `${fDay(parseDay(d.date))}: ${lab}` }, el("i"), letters[i]);
+  }));
+  const wks = pl.weeks.slice(-8), top = Math.max(pl.target + 1, d3.max(wks, (x) => x.days) || 1);
+  const bars = el("div", { class: "weeks", "aria-hidden": "true" },
+    wks.map((x, i) => el("span", { class: x.days >= pl.target ? "hit" : "", style: `height:${Math.max(3, x.days / top * 100)}%`, title: `Week of ${fDay(parseDay(x.week))}: ${x.days} days${i === wks.length - 1 ? " so far" : ""}` })),
+    el("span", { class: "tgt", style: `bottom:${pl.target / top * 100}%` }));
+  const hits = wks.slice(0, -1).filter((x) => x.days >= pl.target).length, full = wks.length - 1;
+  const cal = wks[wks.length - 1] ? wks[wks.length - 1].calories : 0;
+  const note = (full > 0 ? `Target hit in ${hits} of your ${full} full week${full === 1 ? "" : "s"}` : "First week")
+    + (pl.streak > 1 ? `; ${pl.streak} in a row.` : ".") + (cal ? ` About ${fInt(cal)} kcal this week (Concept2 estimate).` : "");
+  const week = el("section", { class: "card week", "aria-label": "This week" },
+    el("div", { class: "eyebrow", text: `This week · target ${pl.target} rows` }),
+    el("h2", { text: pl.week.line }), days, bars, el("p", { class: "weeksnote", text: note }));
+  return el("div", { class: "now" }, next, week);
 }
 
 function render(b) {
@@ -413,20 +489,33 @@ function render(b) {
   const upd = b.sync && b.sync.last_ok ? `Updated ${d3.timeFormat("%-d %b, %-I:%M %p")(new Date(b.sync.last_ok))}` : "";
   w.append(el("header", { class: "top" }, el("div", {}, el("div", { class: "mark", text: "Splits" }), el("div", { class: "who", text: `${b.name}${upd ? " — " + upd : ""}` })), el("div", { class: "tools" }, seg, out)));
 
+  /* Next session and this week: what to do, first */
+  if (b.plan) w.append(nowStrip(b));
+
   /* Hero */
-  const p = trendWords(b.performance), e = trendWords(b.efficiency);
+  const p = trendWords(b.performance), e = trendWords(b.efficiency), sw = steadyWords(b);
   const sub = [];
-  if (p) sub.push(p.sure ? `Across ${b.performance.types} session types, ${p.range}.` : `Across ${b.performance.types} session types the estimate is ${p.text}, but the ${p.range}, so keep rowing the same sessions to firm it up.`);
-  if (e) sub.push(e.sure ? `Aerobic efficiency is ${e.dir} ${e.text} (${e.range}).` : `Aerobic efficiency is ${e.text} so far, not yet certain (${e.range}).`);
+  if (sw) sub.push(sw.sub);
+  else {
+    if (p) sub.push(p.sure ? `Across ${b.performance.types} session types, ${p.range}.` : `Across ${b.performance.types} session types the estimate is ${p.text}, but the ${p.range}, so keep rowing the same sessions to firm it up.`);
+    if (e) sub.push(e.sure ? `Aerobic efficiency is ${e.dir} ${e.text} (${e.range}).` : `Aerobic efficiency is ${e.text} so far, not yet certain (${e.range}).`);
+  }
   const hero = el("section", { class: "hero" }, el("h1", { class: "headline", text: headline(b) }), sub.length ? el("p", { class: "subline", text: sub.join(" ") }) : null);
   const grid = el("div", { class: "hero-grid" });
   const wake = el("div", { id: "wake" }); grid.append(el("div", {}, wake, el("div", { id: "wake-legend" })));
-  const s = b.summaries, dl = b.daily[b.daily.length - 1] || {};
+  const s = b.summaries, dl = b.daily[b.daily.length - 1] || {}, sd = b.steady || {};
   const boardRow = (k, v, unit, d) => el("div", { class: "row" }, el("div", { class: "k", text: k }), el("div", { class: "v" }, v, unit ? el("small", { text: unit }) : null), d ? el("div", { class: "d", text: d }) : null);
-  grid.append(el("div", { class: "board", "aria-label": "Key trends" },
-    boardRow("Power trend", p ? fPct(b.performance.pct_4wk) : "—", p ? "/ 4 wk" : "", p ? (p.sure ? "Clear trend. " : "Not yet certain. ") + p.range : "Needs a session type rowed twice over 2+ weeks"),
-    boardRow("Aerobic efficiency, 28-day median", s.month.ef_median ? s.month.ef_median.toFixed(2) : "—", "W per beat", e ? `${e.text}; ${e.sure ? "clear" : "not yet certain"}` : "Needs 5 steady rows with heart rate"),
-    boardRow("Fitness (42-day load)", dl.fitness != null ? Math.round(dl.fitness) : "—", "", dl.fatigue != null ? `Fatigue ${Math.round(dl.fatigue)}; form ${dl.form > 0 ? "+" : ""}${Math.round(dl.form)}` : "")));
+  const test = b.plan && b.plan.test, lastT = test && test.last;
+  const dueIn = test && test.due ? d3.utcDay.count(parseDay(b.today), parseDay(test.due)) : null;
+  const hist = b.history_days ?? b.daily.length;
+  grid.append(el("div", { class: "board", "aria-label": "Key figures" },
+    sd.now_pace_s ? boardRow(`Steady split at ${sd.ref_bpm} bpm`, pace(sd.now_pace_s), "/500m", `${Math.round(sd.now_w)} W, ${sd.basis === "trend" ? "from the trend line" : "median of your last 3 rows"}. Was ${pace(sd.first_pace_s)} on ${fDay(parseDay(sd.first_date))}.`)
+      : boardRow("Aerobic efficiency, 28-day median", s.month.ef_median ? s.month.ef_median.toFixed(2) : "—", "W per beat", e ? `${e.text}; ${e.sure ? "clear" : "not yet certain"}` : "Needs 5 steady rows with heart rate"),
+    lastT ? boardRow("2k test", clock(lastT.time_s), fDay(parseDay(lastT.date)), dueIn > 0 ? `${pace(lastT.pace_s)} /500m. Next test due ${fDay(parseDay(test.due))}, in ${dueIn} days.` : `${pace(lastT.pace_s)} /500m. A retest is due now.`)
+      : boardRow("2k test", "—", "", "No 2k test yet. One sets your interval paces."),
+    boardRow("Fitness (42-day load)", dl.fitness != null ? Math.round(dl.fitness) : "—", "",
+      hist < 42 ? `Still building from zero: reliable after six weeks of rows (day ${hist} of 42). Fatigue ${Math.round(dl.fatigue ?? 0)}.`
+        : dl.fatigue != null ? `Fatigue ${Math.round(dl.fatigue)}; form ${dl.form > 0 ? "+" : ""}${Math.round(dl.form)}` : "")));
   hero.append(grid);
   if (b.callouts.length) hero.append(el("ul", { class: "callouts", "aria-label": "Worth knowing" }, b.callouts.map((c) =>
     el("li", { class: c.kind }, el("span", { class: "ic", "aria-hidden": "true", text: c.kind === "good" ? "▲" : c.kind === "warn" ? "!" : "●" }),
@@ -436,8 +525,8 @@ function render(b) {
 
   /* Summary */
   const sum = el("section", { class: "block", id: "summary" }, el("h2", { text: "Day, week and month" }),
-    el("p", { class: "lede", text: "Totals for today, the last 7 days and the last 28 days, each against the period before." }));
-  const cols = [["Today", s.today, null], ["Last 7 days", s.week, s.prev_week], ["Last 28 days", s.month, s.prev_month]];
+    el("p", { class: "lede", text: "Totals for the last 7 and 28 days, each against the period before." }));
+  const cols = [["Last 7 days", s.week, s.prev_week], ["Last 28 days", s.month, s.prev_month]];
   const rows = [["Sessions", "sessions", (v) => v, 0], ["Metres", "metres", fInt, 0], ["Minutes", "minutes", (v) => Math.round(v), 0],
     ["Training load", "trimp", (v) => Math.round(v), 0], ["Easy share (UT2/UT1)", "pct_low", (v) => v + "%", 0],
     ["Efficiency, W per beat", "ef_median", (v) => v.toFixed(2), 1], ["Average power, W", "avg_watts", (v) => Math.round(v), 1]];
@@ -479,14 +568,16 @@ function render(b) {
   w.append(el("section", { class: "block", id: "technique" }, el("h2", { text: "Distance per stroke" }),
     el("p", { class: "lede", text: "Metres per stroke at the same stroke rate, by week. More metres at the same rate means a stronger, longer stroke." }),
     el("div", { id: "dps" }), el("div", { id: "dps-legend" })));
-  const logSec = el("section", { class: "block", id: "log" }, el("h2", { text: "Sessions" }), el("p", { class: "lede", text: "Every row in the period, newest first." }));
+  const logSec = el("section", { class: "block", id: "log" }, el("h2", { text: "Sessions" }), el("p", { class: "lede", text: `Every row in the period, newest first. Steady split is the split that row implies at ${(b.steady && b.steady.ref_bpm) || "the top of UT2"} bpm; "~" marks an estimated load.` }));
   const logBody = el("tbody");
   [...b.workouts].filter((x) => inPeriod(b, x.date)).reverse().forEach((x) => logBody.append(el("tr", {},
-    el("td", { text: fDay(parseDay(x.date)) }), el("td", { text: x.piece }), el("td", { text: fInt(x.distance_m) }), el("td", { text: clock(x.time_s) }),
+    el("td", { text: fDay(parseDay(x.date)) }), el("td", {}, x.piece, x.is_test ? el("span", { class: "tag test", text: "test" }) : null, x.has_hr === false ? el("span", { class: "tag", text: "no HR" }) : null),
+    el("td", { text: fInt(x.distance_m) }), el("td", { text: clock(x.time_s) }),
     el("td", { text: pace(x.pace_s) }), el("td", { text: x.watts }), el("td", { text: x.spm ?? "—" }), el("td", { text: x.hr_avg ?? "—" }),
-    el("td", { text: x.trimp ?? "—" }), el("td", { text: x.ef ? x.ef.toFixed(2) : "—" }))));
+    el("td", { text: x.trimp == null ? "—" : (x.trimp_est ? "~" : "") + x.trimp, title: x.trimp_est ? "Estimated: no heart rate on this row" : "" }),
+    el("td", { text: x.ef ? x.ef.toFixed(2) : "—" }), el("td", { text: x.steady_pace_s ? pace(x.steady_pace_s) : "—" }))));
   logSec.append(el("div", { class: "tablewrap" }, el("table", { class: "log" }, el("thead", {}, el("tr", {},
-    ["Date", "Session", "Metres", "Time", "Split /500m", "Watts", "Rate", "Avg HR", "Load", "W/beat"].map((h) => el("th", { scope: "col", text: h })))), logBody)));
+    ["Date", "Session", "Metres", "Time", "Split /500m", "Watts", "Rate", "Avg HR", "Load", "W/beat", `Steady split`].map((h) => el("th", { scope: "col", text: h })))), logBody)));
   w.append(logSec);
 
   /* Method */
@@ -497,11 +588,14 @@ function render(b) {
         el("p", { text: "Training bands, rowing convention, as % of heart-rate reserve: " + Object.entries(bands).map(([k, v]) => `${k} ${v[0]}–${v[1]}`).join(", ") + " bpm." }),
         el("p", { text: "Power comes from your split using Concept2's formula: watts = 2.80 ÷ (seconds per metre)³." })),
       el("div", {}, el("ul", {},
+        el("li", { text: `Steady split: each row of 8+ minutes with heart rate is scaled to the same effort, the top of UT2 (${st.bands_bpm.UT2[1]} bpm), in proportion to heart-rate reserve: steady watts = watts × 70% ÷ the row's % of reserve. Only rows averaging 55–88% of reserve are used, after the first 5 minutes. This lets an easy 20:00 and a firm 25:00 be compared, which raw power cannot do. "Confidence it is rising" is the probability that the fitted slope is above zero.` }),
+        el("li", { text: "2k tests: a 2,000 m only counts as a test if it is within 3% of your best 2k power or your heart rate averaged at least 85% of reserve. Other 2,000 m rows are steady rows." }),
+        el("li", { text: "Next row: rest after two days running; a 2k test six weeks after the last; one quality session a week near 2k pace (2–4 s per 500 m slower); otherwise a steady UT2 row. A row counts as hard if a quarter or more of it was at AT or above." }),
         el("li", { text: "Power trend: one line fitted to log power over time, with a separate level for each repeated session type, so a 2k is only compared with other 2ks. It assumes you row each type at a similar effort; the efficiency trend is the check on that." }),
         el("li", { text: "Efficiency Factor and decoupling follow Joe Friel's definitions. Decoupling under 5% on a steady piece of 20 minutes or more signals durable aerobic endurance." }),
         el("li", { text: "Training load is Edwards' TRIMP (minutes in each heart-rate zone × 1 to 5). Fitness and fatigue are 42- and 7-day weighted averages." }),
         el("li", { text: "Easy share uses the three-zone model: UT2 and UT1 count as easy, AT as moderate, TR and AN as hard." }),
-        el("li", { text: "Rows without heart-rate data are left out of heart-rate measures but kept for power." }))))));
+        el("li", { text: "Rows without heart-rate data are left out of heart-rate measures but kept for power. Their training load is estimated from your usual load per minute for that session, so a missed strap does not count as a rest day." }))))));
   w.append(el("footer", { text: `Data from the Concept2 Logbook. Built ${d3.timeFormat("%-d %B %Y, %-I:%M %p")(new Date(b.generated_at))}.` }));
 
   drawAll(b);
@@ -511,7 +605,37 @@ function render(b) {
 function drawAll(b) {
   const start = periodStart(b), endD = parseDay(b.today);
   const xDomain = [start, endD];
-  /* Wake chart: power index per session type + pooled trend */
+  if (b.steady && b.steady.n >= 3) drawSteady(b, start, xDomain); else drawWake(b, start, endD, xDomain);
+  drawRest(b, start, endD, xDomain);
+}
+
+/* Hero chart: steady power per row, with the fitted trend and its 95% band */
+function drawSteady(b, start, xDomain) {
+  const st = b.steady, names = b.pieces.slice(0, 3).map((p) => p.piece);
+  const rows = b.workouts.filter((x) => x.steady_w && inPeriod(b, x.date));
+  const groups = d3.groups(rows, (x) => names.includes(x.piece) ? x.piece : "Other");
+  const colour = (n) => n === "Other" ? css("--other") : css(SERIES[names.indexOf(n)]);
+  const series = groups.map(([n, xs]) => ({ name: n, color: colour(n), width: 0, r: 5.5, label: false,
+    pts: xs.map((x) => ({ x: parseDay(x.date), y: x.steady_w, tip: [`${x.piece}, ${fDay(parseDay(x.date))}`,
+      `Steady: ${Math.round(x.steady_w)} W, ${pace(x.steady_pace_s)} at ${st.ref_bpm} bpm`,
+      `Actual: ${x.watts} W at ${x.hr_avg} bpm (${x.steady_hrr_pct}% of reserve)`] })) }));
+  const line = (st.line || []).map((q) => ({ x: parseDay(q.date), y: q.w, lo: q.lo, hi: q.hi })).filter((q) => q.x >= start);
+  let band = null;
+  if (line.length > 1) {
+    band = line.map((q) => ({ x: q.x, lo: q.lo, hi: q.hi }));
+    const last = line[line.length - 1];
+    series.unshift({ name: "Trend", color: css("--ink"), width: 3, dots: false, labelText: `Trend ${pace(500 * Math.cbrt(2.8 / last.y))}`, labelColor: css("--ink"), pts: line.map(({ x, y }) => ({ x, y })) });
+  }
+  lineChart($("#wake"), { series, yBand: band, height: 340, labels: true, animate: true, xDomain,
+    yFmt: (v) => v + " W", label: `Steady power at ${st.ref_bpm} bpm for each row, with the fitted trend and its 95% range`,
+    empty: "Row 8 minutes or more with a heart-rate strap to see this." });
+  $("#wake-legend").replaceChildren(legend([...groups.map(([n, xs]) => ({ name: `${n} (${xs.length}×)`, color: colour(n) })),
+    ...(band ? [{ name: "Trend, shaded 95% range", color: css("--ink") }] : [])]),
+    el("p", { class: "legend", text: `Each dot is one row, scaled to the same heart rate (${st.ref_bpm} bpm, the top of UT2). Higher is fitter. This compares easy and firm rows fairly; raw power cannot.` }));
+}
+
+/* Fallback hero chart, for when there are too few rows with heart rate */
+function drawWake(b, start, endD, xDomain) {
   const pieces = b.pieces.slice(0, 3), others = b.pieces.slice(3);
   const series = [];
   others.forEach((pc) => series.push({ name: pc.piece, color: css("--other"), width: 1.5, r: 3, label: false,
@@ -537,7 +661,9 @@ function drawAll(b) {
     ...(others.length ? [{ name: "Other sessions", color: css("--other") }] : []),
     ...(band ? [{ name: "Overall trend, shaded 95% range", color: css("--ink") }] : [])]),
     el("p", { class: "legend", text: "Power index: each session type's first row = 100. Higher is stronger. Select a session type below to see it in detail." }));
+}
 
+function drawRest(b, start, endD, xDomain) {
   /* Efficiency */
   const effPts = b.workouts.filter((x) => x.ef && inPeriod(b, x.date));
   const roll = effPts.map((q, i) => ({ x: parseDay(q.date), y: d3.median(effPts.slice(Math.max(0, i - 4), i + 1), (r) => r.ef) }));
