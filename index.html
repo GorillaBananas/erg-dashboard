@@ -769,10 +769,13 @@ async function updateNow(b) {
       catch { throw new Error("New data is ready, but your saved key no longer opens it. Sign out and sign in again."); }
       const added = data.workouts.length - before;
       const err = data.sync && data.sync.last_error;
-      const waitNotes = !err && added > 0 && t.notes_on_demand;
+      const newest = data.workouts.length ? data.workouts.reduce((m, x) => ((x.date + x.start) > (m.date + m.start) ? x : m)).id : null;
+      const notesDue = newest != null && String(newest) !== String((data.notes || {}).last_workout_id);
+      const waitNotes = !err && notesDue && t.notes_on_demand;
       SYNCING = waitNotes;
       SYNC_MSG = err ? { text: `Sync problem: ${err}`, bad: true }
-        : { text: added > 0 ? `Updated: ${added} new row${added > 1 ? "s" : ""} analysed.${waitNotes ? " Claude's notes follow in a few minutes." : ""}` : "Updated. No new row in the Logbook yet: ErgData may still be syncing. Try again in a minute.", bad: false };
+        : { text: (added > 0 ? `Updated: ${added} new row${added > 1 ? "s" : ""} analysed.` : waitNotes ? "Updated." : "Updated. No new row in the Logbook yet: ErgData may still be syncing. Try again in a minute.")
+            + (waitNotes ? " Claude's notes follow in a few minutes." : ""), bad: false };
       render(data);
       if (waitNotes) waitForNotes(data, blob);
       return;
