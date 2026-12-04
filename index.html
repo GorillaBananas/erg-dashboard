@@ -663,10 +663,12 @@ async function updateNow(b) {
       catch { throw new Error("New data is ready, but your saved key no longer opens it. Sign out and sign in again."); }
       const added = data.workouts.length - before;
       const err = data.sync && data.sync.last_error;
-      SYNCING = false;
+      const waitNotes = !err && added > 0 && t.notes_on_demand;
+      SYNCING = waitNotes;
       SYNC_MSG = err ? { text: `Sync problem: ${err}`, bad: true }
-        : { text: added > 0 ? `Updated: ${added} new row${added > 1 ? "s" : ""} analysed.` : "Updated. No new row in the Logbook yet: ErgData may still be syncing. Try again in a minute.", bad: false };
+        : { text: added > 0 ? `Updated: ${added} new row${added > 1 ? "s" : ""} analysed.${waitNotes ? " Claude's notes follow in a few minutes." : ""}` : "Updated. No new row in the Logbook yet: ErgData may still be syncing. Try again in a minute.", bad: false };
       render(data);
+      if (waitNotes) waitForNotes(data, blob);
       return;
     }
     throw new Error("The run finished but the page has not published yet. Reload in a minute.");
@@ -674,6 +676,29 @@ async function updateNow(b) {
     SYNCING = false;
     const bt = $("#sync-btn"); if (bt) { bt.disabled = false; bt.textContent = "Update now"; }
     syncSay(e.message || "The update failed.", true);
+  }
+}
+
+/* After a manual sync with a new row, the Action asks Claude for notes; Claude pushes them and the site rebuilds */
+async function waitForNotes(data, lastBlob) {
+  const was = JSON.stringify(data.notes || null), deadline = Date.now() + 15 * 60e3;
+  try {
+    while (Date.now() < deadline) {
+      await sleep(15000);
+      const blob = await fetchBlob(NAME).catch(() => null);
+      if (!blob || blob.iv === lastBlob.iv) continue;
+      lastBlob = blob;
+      const fresh = await open(blob, KEY);
+      if (JSON.stringify(fresh.notes || null) === was) continue;
+      SYNCING = false; SYNC_MSG = { text: "Claude's notes are in.", bad: false };
+      render(fresh);
+      return;
+    }
+    SYNCING = false; render(DATA);
+    syncSay("Claude's notes are taking longer than usual. They will show next time you open the page.");
+  } catch {
+    SYNCING = false; render(DATA);
+    syncSay("Could not load Claude's notes. Reload the page later.", true);
   }
 }
 
