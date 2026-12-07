@@ -180,6 +180,7 @@ section.block { padding: 54px 0 0; }
 .mult h3 span { font-family: var(--text); font-size: 14px; font-weight: 400; color: var(--slate); }
 .mult dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 8px 0 0; }
 .mult dt { font-size: 13px; color: var(--slate); }
+.mult dl.once { grid-template-columns: 1fr; }
 .mult dd { margin: 0; font-family: var(--cond); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Session-type drill-down */
@@ -672,7 +673,7 @@ function render(b) {
 
   /* Session types */
   w.append(el("section", { class: "block", id: "types" }, el("h2", { text: "Session types" }),
-    el("p", { class: "lede", id: "types-lede", text: "Each repeated session on its own, so you compare like with like. Select one to see how it has progressed." }),
+    el("p", { class: "lede", id: "types-lede", text: "One chart for each type of session you row, all on the same dates, so you can compare like with like and see when you rowed each. Select one to see how it has progressed." }),
     el("div", { id: "types-body" })));
 
   /* Intensity + load */
@@ -931,20 +932,22 @@ function drawTypes(b) {
   body.replaceChildren();
   const pc = currentType(b);
   if (pc) return drawTypeDetail(b, pc, body);
-  if (!b.pieces.length) { body.append(el("p", { class: "lede", text: "Row any session a second time and it appears here." })); return; }
+  if (!b.pieces.length) { body.append(el("p", { class: "lede", text: "Your session types appear here after your first row." })); return; }
   const grid = el("div", { class: "multiples" }); body.append(grid);
+  // Same dates on every card, from the first row of any type to today, so the cards line up
+  const xD = [d3.min(b.pieces, (p) => parseDay(p.first.date)), parseDay(b.today)];
   b.pieces.forEach((pc, i) => {
     const timed = pc.format === "time", res = (r) => timed ? `${fInt(r.distance_m)} m` : clock(r.time_s);
     const box = el("div", { class: "spark" });
+    const facts = pc.n > 1 ? [["First", pc.first], ["Best", pc.best], ["Latest", pc.latest]] : [["Rowed once", pc.first]];
     const card = el("article", { class: "mult", tabindex: "0", role: "link", "aria-label": `${pc.piece}: see progress` },
-      el("h3", {}, pc.piece, el("span", { text: `${pc.n} rows` })), box,
-      el("dl", {}, ...[["First", pc.first], ["Best", pc.best], ["Latest", pc.latest]].map(([t, r]) => el("div", {}, el("dt", { text: `${t}, ${fDay(parseDay(r.date))}` }), el("dd", { text: res(r) })))),
-      el("div", { class: "open", text: "See progress" }));
+      el("h3", {}, pc.piece, el("span", { text: pc.n === 1 ? "1 row" : `${pc.n} rows` })), box,
+      el("dl", pc.n > 1 ? {} : { class: "once" }, ...facts.map(([t, r]) => el("div", {}, el("dt", { text: `${t}, ${fDay(parseDay(r.date))}` }), el("dd", { text: res(r) })))),
+      el("div", { class: "open", text: pc.n > 1 ? "See progress" : "Row it again to compare" }));
     const go = () => { location.hash = "type=" + encodeURIComponent(pc.piece); };
     card.addEventListener("click", go); card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     grid.append(card);
-    const xs = pc.series.map((q) => parseDay(q.date));
-    requestAnimationFrame(() => lineChart(box, { height: 130, yFmt: (v) => v + " W", xTicks: +xs[0] === +xs[xs.length - 1] ? [xs[0]] : [xs[0], xs[xs.length - 1]], xFmt: fDay, label: `${pc.piece} average power over time`,
+    requestAnimationFrame(() => lineChart(box, { height: 130, yFmt: (v) => v + " W", xDomain: xD.slice(), xTicks: +xD[0] === +xD[1] ? [xD[0]] : xD, xFmt: fDay, label: `${pc.piece} average power over time`,
       series: [{ name: pc.piece, color: i < 3 ? css(SERIES[i]) : css("--ink"), width: 2.5, r: 3.5,
         pts: pc.series.map((q) => ({ x: parseDay(q.date), y: q.watts, tip: [fDay(parseDay(q.date)), `${q.watts} W, split ${pace(q.pace_s)}`, timed ? `${fInt(q.distance_m)} m` : clock(q.time_s), `Avg HR ${q.hr_avg ?? "—"}`] })) }] }));
   });
@@ -960,14 +963,15 @@ function drawTypeDetail(b, pc, body) {
   pick.onchange = () => { location.hash = "type=" + encodeURIComponent(pick.value); };
   const ch = (pc.latest.watts / pc.first.watts - 1) * 100;
   const t = pc.trend || {};
-  let trendTxt = "Row it a few more times over two weeks or more for a trend.";
+  let trendTxt = pc.n === 1 ? "Row it again to start a comparison." : "Row it a few more times over two weeks or more for a trend.";
   if (t.ok && t.span_days < 28) trendTxt = `${t.n} rows over ${t.span_days} days is too short to give a rate per month. Raw power also moves with effort; the steady split at the top of the page allows for that.`;
   else if (t.ok) trendTxt = (t.ci_low > 0 ? `Power is rising ${fPct(t.pct_4wk)} per 4 weeks` : t.ci_high < 0 ? `Power is falling ${fPct(t.pct_4wk)} per 4 weeks` : `Power trend ${fPct(t.pct_4wk)} per 4 weeks, not yet clear`) + ` (95% range ${fPct(t.ci_low)} to ${fPct(t.ci_high)}; ${t.n} rows over ${t.span_days} days). Raw power also moves with effort.`;
   body.append(el("div", { class: "detail-top" }, back, pick),
     el("h3", { class: "detail-title", text: pc.piece }),
-    el("p", { class: "detail-sum", text: `${pc.n} rows since ${fDayLong(parseDay(pc.first.date))}. Average power ${pc.first.watts} W on the first, ${pc.latest.watts} W on the latest (${fPct(ch)}). ${trendTxt}` }));
+    el("p", { class: "detail-sum", text: pc.n === 1 ? `Rowed once, on ${fDayLong(parseDay(pc.first.date))}: average power ${pc.first.watts} W. ${trendTxt}`
+      : `${pc.n} rows since ${fDayLong(parseDay(pc.first.date))}. Average power ${pc.first.watts} W on the first, ${pc.latest.watts} W on the latest (${fPct(ch)}). ${trendTxt}` }));
   const tile = (k, r) => el("div", {}, el("div", { class: "k", text: `${k}, ${fDay(parseDay(r.date))}` }), el("div", { class: "v", text: res(r) }), el("div", { class: "d", text: `${pace(r.pace_s)} /500m, ${r.watts} W` }));
-  body.append(el("div", { class: "trio" }, tile("First", pc.first), tile("Best", pc.best), tile("Latest", pc.latest)));
+  body.append(el("div", { class: "trio" }, ...(pc.n > 1 ? [tile("First", pc.first), tile("Best", pc.best), tile("Latest", pc.latest)] : [tile("Rowed once", pc.first)])));
 
   const quad = el("div", { class: "quad" });
   const mk = (id, title, note) => { const d = el("div", {}, el("h3", { text: title }), el("p", { text: note }), el("div", { id })); quad.append(d); };
